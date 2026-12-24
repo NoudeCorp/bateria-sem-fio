@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Diagnóstico — Bateria Sem Fio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --mute:#667085; --line:#e3e6eb; --acc:#2563eb; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161b; --card:#1d2027; --ink:#e7e9ee; --mute:#9aa3b2; --line:#2c313b; --acc:#60a5fa; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:22px 28px 6px; max-width:1100px; margin:auto; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:4px 0 0; color:var(--mute); }
+  main { max-width:1100px; margin:auto; padding:10px 28px 60px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:14px 0; }
+  h2 { font-size:17px; margin:0 0 10px; display:flex; gap:10px; align-items:center; }
+  h2 .n { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--acc); color:#fff; font-size:14px; }
+  h3 { font-size:15px; margin:16px 0 6px; }
+  .mute { color:var(--mute); }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:6px 12px; border-radius:7px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button.pri { background:var(--acc); border-color:var(--acc); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  input, select, textarea { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:600; }
+  code, .hex { font-family: Consolas, "Cascadia Mono", monospace; font-size:13px; }
+  .hex { white-space:pre-wrap; word-break:break-all; }
+  .b { display:inline-block; padding:1px 8px; border-radius:20px; font-size:12px; border:1px solid var(--line); margin:1px 4px 1px 0; }
+  .b.ok { color:var(--ok); border-color:var(--ok); } .b.warn { color:var(--warn); border-color:var(--warn); } .b.bad { color:var(--bad); border-color:var(--bad); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .dev { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .dev.sel { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .dev .t { font-weight:600; }
+  .hi { background: color-mix(in srgb, var(--warn) 30%, transparent); border-radius:3px; }
+  .ok-row { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+  .note { border-left:3px solid var(--acc); padding:6px 12px; background:color-mix(in srgb, var(--acc) 7%, transparent); border-radius:4px; margin:8px 0; }
+  .hidden { display:none !important; }
+  details summary { cursor:pointer; color:var(--mute); }
+  .big { font-size:28px; font-weight:700; }
+  .ic { color: var(--mute); flex: none; }
+  .devname { display:inline-flex; align-items:center; gap:10px; }
+  .dev .t { display:flex; align-items:center; gap:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔋 Diagnóstico — Bateria Sem Fio</h1>
+  <p>Descobre como ler a bateria do seu periférico quando o app não conseguiu sozinho. Tudo roda só neste computador.</p>
+</header>
+<main>
+
+<section>
+  <h2>O que já está sendo lido</h2>
+  <div id="read" class="mute">Carregando…</div>
+  <div class="row"><button onclick="rescan()">Atualizar leitura</button><span id="scanInfo" class="mute"></span></div>
+</section>
+
+<section>
+  <h2><span class="n">1</span> Qual é o seu periférico?</h2>
+  <p>O jeito mais fácil: <b>identificar pelo receptor</b>. Se o periférico usa Bluetooth e não aparece em cima, veja primeiro se o próprio Windows mostra a bateria em <i>Configurações → Bluetooth</i> — se nem ele mostra, o aparelho não informa a bateria por Bluetooth.</p>
+  <div class="row">
+    <button class="pri" id="idBtn" onclick="identify()">Identificar pelo receptor USB</button>
+    <span id="idMsg"></span>
+  </div>
+  <h3>Ou escolha na lista <span class="mute" style="font-weight:400">(os mais prováveis primeiro)</span></h3>
+  <div class="row"><input id="filter" placeholder="Filtrar por nome ou VID:PID" oninput="renderHid()"><label><input type="checkbox" id="showAll" onchange="renderHid()"> mostrar todos</label></div>
+  <div id="hid"></div>
+</section>
+
+<section id="wiz" class="hidden">
+  <h2><span class="n">2</span> Diagnóstico automático — <span id="wizName"></span></h2>
+  <div id="brandNote2"></div>
+  <p>Você não precisa saber nada técnico. Clique em <b>Começar</b> e siga as instruções: cada passo tem um botão <b>Pronto</b>. Leva uns 3 minutos.</p>
+  <div class="row"><button class="pri" id="wizStart" onclick="wizBegin()">Começar</button></div>
+  <div id="wizBox" class="note hidden" style="padding:16px">
+    <div id="wizStep" class="mute" style="font-size:13px"></div>
+    <div id="wizText" style="font-size:18px;margin:6px 0 12px"></div>
+    <div class="row" id="wizBtns"></div>
+  </div>
+  <div id="wizResult"></div>
+</section>
+
+<details id="advWrap" class="hidden" style="margin:14px 0">
+  <summary style="font-size:15px;padding:6px 0">Modo avançado (para quem entende de HID — não é necessário)</summary>
+<section id="sel" class="hidden">
+  <h2><span class="n">2</span> Testes automáticos — <span id="selName"></span></h2>
+  <div class="row">
+    <label>Nome: <input id="devName" size="28"></label>
+    <label>Tipo: <select id="devKind"><option>Headset</option><option>Mouse</option><option>Teclado</option><option>Gamepad</option><option value="">Outro</option></select></label>
+  </div>
+  <div id="brandNote"></div>
+  <details><summary>Coleções HID deste aparelho</summary><div id="cols"></div></details>
+  <div class="row">
+    <button class="pri" onclick="probe(false)">Testar (só leitura, seguro)</button>
+    <button onclick="probe(true)">Testar também protocolos conhecidos</button>
+    <span id="probeMsg" class="mute"></span>
+  </div>
+  <p class="mute">“Protocolos conhecidos” envia ao receptor as consultas de bateria de outras marcas que usam o mesmo tipo de chip (HeadsetControl, Logitech HID++, Razer…). São só pedidos de leitura, mas é um teste.</p>
+  <div id="probeOut"></div>
+</section>
+
+<section id="capSec" class="hidden">
+  <h2><span class="n">3</span> Gravar e aprender</h2>
+  <p>Se os testes não acharam a bateria, o app pode <b>observar</b> o que o receptor envia e descobrir sozinho qual byte é a bateria. Comece a gravação e faça o que der, nesta ordem:</p>
+  <ol>
+    <li><b>Desligue e ligue o periférico</b> (muitos mandam a bateria ao conectar) e clique em “Liguei/desliguei”.</li>
+    <li>Se o periférico fala ou mostra a bateria (bipe, voz, app do celular, luz), digite a % aproximada e clique em “Informar”.</li>
+    <li><b>Conecte o cabo de carga</b>, clique em “Conectei o carregador”, espere uns 10 s, <b>desconecte</b> e clique em “Desconectei”.</li>
+    <li>Use normalmente uns minutos (fale no microfone, mexa no volume, mova o mouse).</li>
+  </ol>
+  <div class="row">
+    <button class="pri" id="capStart" onclick="capStart()">Começar gravação</button>
+    <button id="capStop" onclick="capStop()" disabled>Parar</button>
+    <span id="capInfo" class="mute"></span>
+  </div>
+  <div class="row">
+    <button onclick="mark('power')" class="capb" disabled>⏻ Liguei/desliguei</button>
+    <button onclick="mark('charge_on')" class="capb" disabled>🔌 Conectei o carregador</button>
+    <button onclick="mark('charge_off')" class="capb" disabled>Desconectei o carregador</button>
+    <span>Opcional — só se o aparelho disser a bateria: <input id="pct" type="number" min="1" max="100" style="width:70px">%</span>
+    <button onclick="markPct()" class="capb" disabled>Informar</button>
+  </div>
+  <div id="marks" class="mute"></div>
+  <h3>Candidatos a bateria</h3>
+  <div id="cands" class="mute">Ainda sem dados.</div>
+  <details><summary>Relatórios recebidos (bytes que mudaram em destaque)</summary><div id="groups"></div></details>
+</section>
+
+<section id="manSec" class="hidden">
+  <h2><span class="n">4</span> Receita manual <span class="mute" style="font-weight:400;font-size:14px">(se você já sabe onde está a bateria)</span></h2>
+  <div class="row">
+    <label>Relatório: <select id="mGroup"></select></label>
+    <label>Byte: <input id="mByte" type="number" min="1" style="width:60px"></label>
+    <label>Formato: <select id="mType">
+      <option value="pct">% direto (0–100)</option>
+      <option value="bars4">níveis 0–4</option><option value="bars5">níveis 0–5</option><option value="bars10">níveis 0–10</option>
+      <option value="raw255">0–255</option>
+      <option value="mvbe">milivolts (2 bytes, big-endian)</option><option value="mvle">milivolts (2 bytes, little-endian)</option>
+    </select></label>
+    <label>Máscara (opcional): <input id="mMask" placeholder="ex: 7F" style="width:70px"></label>
+  </div>
+  <div class="row">
+    <label>Byte de carregando (opcional): <input id="mChB" type="number" style="width:60px"></label>
+    <label>valor quando carregando: <input id="mChV" type="number" style="width:60px"></label>
+    <button onclick="buildManual()">Montar receita</button>
+  </div>
+  <h3>Receita (JSON — pode editar)</h3>
+  <textarea id="defJson" rows="12" style="width:100%" class="hex"></textarea>
+  <div class="row">
+    <button onclick="testDef()">Testar receita</button>
+    <button class="pri" onclick="saveDef()">Salvar e usar</button>
+    <span id="defMsg"></span>
+  </div>
+</section>
+</details>
+
+<section>
+  <h2><span class="n">3</span> Não deu certo? Envie o relatório</h2>
+  <p>O relatório tem a lista de dispositivos, os testes e a gravação (só bytes técnicos, nada pessoal). Com ele dá para criar o suporte ao seu modelo.</p>
+  <div class="row">
+    <a id="repLink" href="#" download><button class="pri">Baixar relatório</button></a>
+    <button onclick="api('/api/openfolder')">Abrir pasta das receitas</button>
+  </div>
+  <div id="userDefs"></div>
+  <details><summary>Marcas com orientação específica</summary><div id="brandList"></div></details>
+</section>
+
+</main>
+<script>
+const T = new URLSearchParams(location.search).get('t');
+document.getElementById('repLink').href = '/api/report?t=' + T;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: {'X-Token': T, 'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+let state = null, selKey = null, selDev = null, lastCap = null;
+
+// Ícones Lucide (lucide.dev, ISC) — os mesmos da bandeja
+const ICONS = {
+  mouse: '<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
+  keyboard: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>',
+  headset: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+  gamepad: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+  generic: '<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/>'
+};
+function iconKey(kind) {
+  return ({ Headset: 'headset', Mouse: 'mouse', Trackball: 'mouse', Touchpad: 'mouse', Teclado: 'keyboard', 'Teclado numérico': 'keyboard', Gamepad: 'gamepad', Controle: 'gamepad' })[kind] || 'generic';
+}
+function icon(kind, px = 22) {
+  return `<svg class="ic" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[iconKey(kind)]}</svg>`;
+}
+const lvlColor = l => l <= 20 ? 'var(--bad)' : l <= 50 ? 'var(--warn)' : 'var(--ok)';
+function pctTxt(d) {
+  if (!d.connected) return '<span class="b">desligado / fora de alcance</span>';
+  if (d.level < 0) return d.charging ? 'carregando' : '<span class="b warn">aguardando dados</span>';
+  return `<b style="color:${lvlColor(d.level)}">${d.approx ? '~' : ''}${d.level}%</b>` + (d.charging ? ' ⚡' : '');
+}
+async function load() {
+  state = await api('/api/state');
+  const devs = state.devices || [];
+  $('read').innerHTML = devs.length ? '<table><tr><th>Periférico</th><th>Bateria</th><th>Lido via</th></tr>' +
+    devs.map(d => `<tr><td><span class="devname">${icon(d.kind)}${esc(d.name)}</span></td><td>${pctTxt(d)}</td><td class="mute">${esc(d.source)}</td></tr>`).join('') + '</table>'
+    : 'Nenhum periférico com bateria foi lido ainda.';
+  $('scanInfo').textContent = state.scanning ? 'atualizando…' : (state.lastScan !== '00:00:00' ? 'última leitura às ' + state.lastScan : '');
+  renderHid();
+  $('brandList').innerHTML = (state.brands || []).map(b => `<div class="note"><b>${esc(b.name)}</b>${b.wired ? ' <span class="b">só com fio</span>' : ''}<div style="font-size:13px">${esc(b.note)}</div>${(b.models||[]).length ? '<div class="mute" style="font-size:13px">Modelos: ' + b.models.map(esc).join(' · ') + '</div>' : ''}</div>`).join('');
+  const u = state.userDefs || [];
+  $('userDefs').innerHTML = u.length ? '<h3>Suas receitas salvas</h3>' + u.map(d => `<div class="b ok">${esc(d.name)}</div>`).join('') + `<p class="mute">Arquivo: <code>${esc(state.defsPath)}</code></p>` : '';
+}
+function renderHid() {
+  if (!state) return;
+  const f = $('filter').value.toLowerCase(), all = $('showAll').checked;
+  let list = state.hid || [];
+  list = list.filter(p => (all || p.score > 0 || (p.handledBy||[]).length) && (!f || (p.product + ' ' + p.manufacturer + ' ' + p.key).toLowerCase().includes(f)));
+  $('hid').innerHTML = list.map(p => {
+    const hb = (p.handledBy || []).map(x => `<span class="b ok">${esc(x)}</span>`).join('');
+    const res = (p.results || []).slice(0, 2).map(x => `<div class="mute" style="font-size:13px">${esc(x)}</div>`).join('');
+    const tags = (p.brand ? `<span class="b ${p.brand.wired ? '' : 'warn'}">${esc(p.brand.name)}${p.brand.wired ? ' · com fio' : ''}</span>` : '') +
+      (p.vendorPages ? '<span class="b">protocolo do fabricante</span>' : '') + (p.audio ? '<span class="b">áudio</span>' : '');
+    return `<div class="dev ${p.key === selKey ? 'sel' : ''}"><div><div class="t">${icon(kindGuess(p), 18)}${esc(p.product || '(sem nome)')}</div>
+      <div class="mute" style="font-size:13px">${esc(p.manufacturer)} · <code>${p.key}</code> · ${p.collections.length} coleção(ões)</div>
+      <div>${hb || (p.brand && p.brand.wired ? '' : '<span class="b warn">nenhum método conhecido</span>')}${tags}</div>${res}
+      ${p.brand ? `<div class="note" style="font-size:13px">${esc(p.brand.note)}</div>` : ''}</div>
+      <button onclick="select('${p.key}')">Selecionar</button></div>`;
+  }).join('') || '<p class="mute">Nada encontrado. Marque “mostrar todos”.</p>';
+}
+function kindGuess(p) {
+  const n = (p.product || '').toLowerCase();
+  if (/head|fone|audio|ear|cloud|arctis|void/.test(n) || p.audio) return 'Headset';
+  if (/mouse|dart|pulsefire|viper|deathadder|x11/.test(n)) return 'Mouse';
+  if (/key|tecl|wooting/.test(n)) return 'Teclado';
+  if (/controller|gamepad|dualsense|xbox|wireless controller/.test(n)) return 'Gamepad';
+  return '';
+}
+function select(key) {
+  selKey = key;
+  selDev = (state.hid || []).find(p => p.key === key) || { key, product: key, collections: [] };
+  ['sel','capSec','manSec','wiz','advWrap'].forEach(id => $(id).classList.remove('hidden'));
+  $('wizName').textContent = selDev.product || key;
+  $('wizBox').classList.add('hidden'); $('wizResult').innerHTML = ''; $('wizStart').disabled = false;
+  $('selName').textContent = (selDev.product || key) + ' (' + key + ')';
+  $('devName').value = selDev.product || ('Dispositivo ' + key);
+  const k = /head|fone|audio|ear/i.test(selDev.product) || selDev.audio ? 'Headset' : /mouse/i.test(selDev.product) ? 'Mouse' : /key|tecl/i.test(selDev.product) ? 'Teclado' : 'Headset';
+  $('devKind').value = k;
+  $('cols').innerHTML = colsTable(selDev.collections);
+  $('brandNote').innerHTML = selDev.brand ? `<div class="note"><b>${esc(selDev.brand.name)}</b>: ${esc(selDev.brand.note)}${(selDev.brand.models||[]).length ? '<div class="mute" style="font-size:13px">Modelos: ' + selDev.brand.models.map(esc).join(' · ') + '</div>' : ''}</div>` : '';
+  $('probeOut').innerHTML = '';
+  renderHid();
+  $('brandNote2').innerHTML = $('brandNote').innerHTML;
+  $('wiz').scrollIntoView({ behavior: 'smooth' });
+}
+function colsTable(cols) {
+  return '<table><tr><th>#</th><th>Interface</th><th>Página/uso</th><th>In/Out/Feature</th></tr>' + cols.map((c, i) =>
+    `<tr><td>${i}</td><td>${c.interface} (col ${c.collection})</td><td><code>${hex4(c.usagePage)}/${hex4(c.usage)}</code></td><td>${c.inLen} / ${c.outLen} / ${c.featLen}</td></tr>`).join('') + '</table>';
+}
+const hex4 = n => n.toString(16).toUpperCase().padStart(4, '0');
+
+async function identify() {
+  const btn = $('idBtn');
+  btn.disabled = true;
+  try {
+    const before = await api('/api/snapshot');
+    $('idMsg').innerHTML = '<b>Desconecte o receptor USB</b> do periférico agora… <button onclick="idStep2()">Já desconectei</button>';
+    window._snapA = before;
+  } catch (e) { $('idMsg').textContent = e.message; btn.disabled = false; }
+}
+async function idStep2() {
+  window._snapB = await api('/api/snapshot');
+  const gone = Object.keys(window._snapA).filter(k => !(k in window._snapB));
+  if (!gone.length) { $('idMsg').innerHTML = 'Nada sumiu da lista. Tem certeza que desconectou? <button onclick="idStep2()">Tentar de novo</button>'; return; }
+  $('idMsg').innerHTML = '<b>Agora conecte o receptor de volta</b>, espere 3 segundos e… <button onclick="idStep3()">Já conectei</button>';
+}
+async function idStep3() {
+  const c = await api('/api/snapshot');
+  const back = Object.keys(c).filter(k => !(k in window._snapB));
+  $('idBtn').disabled = false;
+  if (!back.length) { $('idMsg').innerHTML = 'Ainda não apareceu. <button onclick="idStep3()">Verificar de novo</button>'; return; }
+  await load();
+  if (back.length === 1) { $('idMsg').innerHTML = '✅ Encontrado: <b>' + esc(c[back[0]] || back[0]) + '</b>'; select(back[0]); }
+  else { $('idMsg').innerHTML = 'O receptor tem várias partes: ' + back.map(k => `<button onclick="select('${k}')">${esc(c[k] || k)} (${k})</button>`).join(' '); }
+}
+
+async function probe(active) {
+  if (!selKey) return;
+  $('probeMsg').textContent = 'Testando… (pode levar até 30 s)';
+  $('probeOut').innerHTML = '';
+  try {
+    const r = await api('/api/probe?key=' + selKey + '&active=' + (active ? 1 : 0), {});
+    const at = r.attempts || [];
+    const good = at.filter(a => a.ok);
+    $('probeMsg').innerHTML = good.length ? `<span class="b ok">${good.length} método(s) leram a bateria!</span>` : 'Nenhum método leu a bateria ainda. Tente a gravação (passo 3).';
+    window._attempts = at;
+    $('probeOut').innerHTML = '<table><tr><th>Método</th><th>Resultado</th><th>Bytes</th><th></th></tr>' + at.map((a, i) =>
+      `<tr class="${a.ok ? 'ok-row' : ''}"><td>${esc(a.method)}<div class="mute" style="font-size:12px">${esc(a.collection)}</div></td>
+       <td>${esc(a.result)}</td><td class="hex">${a.sent ? '→ ' + esc(a.sent) + '\n' : ''}${esc(a.response || '')}</td>
+       <td>${a.suggest ? `<button class="pri" onclick="useSuggest(${i})">Usar</button>` : ''}</td></tr>`).join('') + '</table>';
+  } catch (e) { $('probeMsg').textContent = 'Erro: ' + e.message; }
+}
+function useSuggest(i) {
+  const d = window._attempts[i].suggest;
+  d.name = $('devName').value; d.kind = $('devKind').value;
+  $('defJson').value = JSON.stringify(d, null, 2);
+  $('manSec').scrollIntoView({ behavior: 'smooth' });
+  testDef();
+}
+
+let capTimer = null;
+async function capStart() {
+  if (!selKey) return;
+  try { await api('/api/capture/start?key=' + selKey, {}); } catch (e) { $('capInfo').textContent = e.message; return; }
+  $('capStart').disabled = true; $('capStop').disabled = false;
+  document.querySelectorAll('.capb').forEach(b => b.disabled = false);
+  capTimer = setInterval(capPoll, 1000); capPoll();
+}
+async function capStop() {
+  await api('/api/capture/stop', {});
+  $('capStart').disabled = false; $('capStop').disabled = true;
+  document.querySelectorAll('.capb').forEach(b => b.disabled = true);
+  clearInterval(capTimer); capPoll();
+}
+const markNames = { power: '⏻ ligou/desligou', charge_on: '🔌 carregador conectado', charge_off: 'carregador desconectado' };
+async function mark(label, percent) { await api('/api/capture/mark', { label, percent }); capPoll(); }
+function markPct() { const p = parseInt($('pct').value); if (p > 0 && p <= 100) mark('pct', p); }
+async function capPoll() {
+  const c = await api('/api/capture'); lastCap = c;
+  if (!c.key) return;
+  $('capInfo').textContent = (c.running ? '● gravando · ' : 'parado · ') + Math.round(c.elapsed / 1000) + ' s · ' + c.total + ' relatórios diferentes' + ((c.errors || []).length ? ' · ' + c.errors.join('; ') : '');
+  $('marks').innerHTML = (c.marks || []).map(m => `<span class="b">${Math.round(m.t / 1000)} s: ${m.percent ? 'aparelho diz ' + m.percent + '%' : esc(markNames[m.label] || m.label)}</span>`).join('');
+  const g = c.groups || [];
+  $('groups').innerHTML = g.length ? '<table><tr><th>Relatório</th><th>Vezes</th><th>Últimos bytes (posição 0 = primeiro)</th></tr>' + g.map(x => {
+    const bytes = (x.last || '').split(' ').map((b, i) => (x.changed || []).includes(i) ? `<span class="hi" title="byte ${i}">${b}</span>` : `<span title="byte ${i}">${b}</span>`).join(' ');
+    return `<tr><td><code>${esc(x.id)}</code></td><td>${x.count}</td><td class="hex">${bytes}</td></tr>`;
+  }).join('') + '</table>' : '<p class="mute">Nada recebido ainda. Ligue/desligue o periférico ou use-o.</p>';
+  const opts = g.map(x => `<option value="${x.id}">${x.id}</option>`).join('');
+  if ($('mGroup').innerHTML !== opts) $('mGroup').innerHTML = opts;
+  const typeName = { pct: '% direto', bars: 'níveis', mv: 'tensão (mV)', charging: 'indicador de carga' };
+  const cd = (c.candidates || []);
+  window._cands = cd;
+  $('cands').innerHTML = cd.length ? '<table><tr><th>Força</th><th>Onde</th><th>Tipo</th><th>Valor atual</th><th>Por quê</th><th></th></tr>' + cd.map((x, i) =>
+    `<tr><td>${'●'.repeat(Math.max(1, Math.min(5, Math.round(x.score / 2))))}</td><td><code>${esc(x.group)}</code><br>byte ${x.offset}</td><td>${typeName[x.type] || x.type}</td>
+     <td>${x.current}</td><td>${esc(x.why)}<div class="mute" style="font-size:12px">valores vistos: ${x.values.join(', ')}</div></td>
+     <td>${x.type !== 'charging' ? `<button onclick="useCand(${i})">Usar</button>` : ''}</td></tr>`).join('') + '</table>'
+    : '<p class="mute">Ainda sem candidatos. Siga os passos acima — principalmente informar a % e conectar o carregador.</p>';
+}
+function useCand(i) {
+  const d = window._cands[i].def;
+  d.name = $('devName').value; d.kind = $('devKind').value;
+  $('defJson').value = JSON.stringify(d, null, 2);
+  $('manSec').scrollIntoView({ behavior: 'smooth' });
+  testDef();
+}
+function buildManual() {
+  if (!lastCap || !lastCap.groups) { $('defMsg').textContent = 'Faça uma gravação primeiro (passo 3).'; return; }
+  const g = lastCap.groups.find(x => x.id === $('mGroup').value);
+  if (!g) return;
+  const col = lastCap.collections[g.col];
+  const byte = parseInt($('mByte').value);
+  if (isNaN(byte) || byte < 0) { $('defMsg').innerHTML = '<span class="b bad">Informe o número do byte</span> — use um dos “Candidatos a bateria” ou veja os bytes destacados nos relatórios gravados.'; return; }
+  const t = $('mType').value;
+  const bat = { byte };
+  if (t === 'pct') bat.validMax = 100;
+  if (t.startsWith('bars')) { bat.min = 0; bat.max = parseInt(t.slice(4)); }
+  if (t === 'raw255') { bat.min = 0; bat.max = 255; }
+  if (t.startsWith('mv')) { bat.len = 2; bat.bigEndian = t === 'mvbe'; bat.voltage = true; }
+  if ($('mMask').value) bat.mask = parseInt($('mMask').value, 16);
+  const p = { battery: bat };
+  if ($('mChB').value) p.charging = { byte: parseInt($('mChB').value), values: $('mChV').value ? [parseInt($('mChV').value)] : undefined };
+  const d = { name: $('devName').value, kind: $('devKind').value, origin: 'receita manual', vid: '0x' + hex4(col.vid), pids: ['0x' + hex4(col.pid)],
+    usagePage: '0x' + hex4(col.usagePage), usage: '0x' + hex4(col.usage), interface: col.interface, parsers: [p] };
+  if (g.src.startsWith('feat')) d.commands = [{ via: 'getFeature', reportId: parseInt(g.src.slice(4)) }];
+  else { d.mode = 'listen'; p.expect = [g.last.split(' ')[0]]; }
+  if (t.startsWith('bars')) d.approx = true;
+  $('defJson').value = JSON.stringify(d, null, 2);
+}
+async function testDef() {
+  $('defMsg').textContent = 'Testando…';
+  try {
+    const d = JSON.parse($('defJson').value);
+    const r = await api('/api/test', d);
+    $('defMsg').innerHTML = r.ok ? `<span class="b ok">Funcionou: ${r.reading.level}%${r.reading.charging ? ' ⚡' : ''}${r.reading.offline ? ' (desligado)' : ''}</span> <span class="hex">${esc(r.reading.raw || '')}</span>`
+      : `<span class="b bad">Não leu</span> ${esc(r.error || '')}`;
+  } catch (e) { $('defMsg').innerHTML = '<span class="b bad">Erro</span> ' + esc(e.message); }
+}
+async function saveDef() {
+  try {
+    const d = JSON.parse($('defJson').value);
+    if (!d.name) d.name = $('devName').value;
+    const bad = (d.parsers || []).some(p => p.battery && (p.battery.byte === null || p.battery.byte === undefined));
+    if (bad) throw new Error('a receita está sem o byte da bateria ("byte": null)');
+    await api('/api/learn', d);
+    $('defMsg').innerHTML = '<span class="b ok">Salvo!</span> O ícone aparece na próxima leitura (alguns segundos).';
+    setTimeout(load, 4000);
+  } catch (e) { $('defMsg').innerHTML = '<span class="b bad">Erro</span> ' + esc(e.message); }
+}
+
+// ---------- assistente simples ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let wizAbort = false;
+function wizShow(step, total, text, buttons) {
+  $('wizBox').classList.remove('hidden');
+  $('wizStep').textContent = step ? `Passo ${step} de ${total}` : '';
+  $('wizText').innerHTML = text;
+  $('wizBtns').innerHTML = '';
+  return new Promise(resolve => {
+    (buttons || []).forEach(b => {
+      const el = document.createElement('button');
+      el.textContent = b.label; if (b.pri) el.className = 'pri';
+      el.onclick = () => resolve(b.value);
+      $('wizBtns').appendChild(el);
+    });
+  });
+}
+async function wizCountdown(step, total, text, secs) {
+  for (let i = secs; i > 0; i--) {
+    $('wizBox').classList.remove('hidden');
+    $('wizStep').textContent = `Passo ${step} de ${total}`;
+    $('wizText').innerHTML = `${text}<div class="big" style="margin-top:6px">${i}s</div>`;
+    $('wizBtns').innerHTML = '';
+    await sleep(1000);
+  }
+}
+async function wizBegin() {
+  if (!selKey) return;
+  $('wizStart').disabled = true; $('wizResult').innerHTML = '';
+  const TOT = 6;
+  // 1) testes automáticos
+  wizShow(1, TOT, 'Testando os protocolos conhecidos no seu aparelho… <span class="mute">(até 30 segundos, não precisa fazer nada)</span>');
+  let found = null;
+  try {
+    const r = await api('/api/probe?key=' + selKey + '&active=1', {});
+    window._attempts = r.attempts || [];
+    found = window._attempts.findIndex(a => a.suggest);
+    if (found < 0 && window._attempts.some(a => a.ok)) found = -2;
+  } catch (e) { found = null; }
+  if (found !== null && found >= 0) {
+    const a = window._attempts[found];
+    const ok = await wizShow(1, TOT, `✅ Achei! Um protocolo conhecido leu <b>${a.reading.level}%</b> de bateria.<br>Esse valor parece certo?`,
+      [{ label: 'Sim, salvar', value: true, pri: true }, { label: 'Não, continuar testando', value: false }]);
+    if (ok) {
+      const d = a.suggest; d.name = $('devName').value || selDev.product; d.kind = $('devKind').value;
+      await api('/api/learn', d);
+      wizShow(0, 0, '🎉 Pronto! A bateria vai aparecer na barra de tarefas em alguns segundos.');
+      $('wizStart').disabled = false; return;
+    }
+  }
+  // 2) gravação guiada
+  await api('/api/capture/start?key=' + selKey, {});
+  await wizShow(2, TOT, '<b>Desligue o fone</b> (ou o periférico) e <b>ligue de novo</b>.', [{ label: 'Pronto, desliguei e liguei', value: 1, pri: true }]);
+  await api('/api/capture/mark', { label: 'power' });
+  await wizCountdown(2, TOT, 'Ótimo. Esperando ele reconectar… <span class="mute">(é normal o Windows fazer o som de dispositivo desconectado/conectado)</span>', 15);
+  const hasCable = await wizShow(3, TOT, 'Agora <b>conecte o cabo de carregar</b> no fone (pode ser no PC ou na tomada).',
+    [{ label: 'Pronto, conectei', value: true, pri: true }, { label: 'Não tenho o cabo agora', value: false }]);
+  if (hasCable) {
+    await api('/api/capture/mark', { label: 'charge_on' });
+    await wizCountdown(4, TOT, 'Deixe o cabo conectado…', 12);
+    await wizShow(4, TOT, 'Agora <b>desconecte o cabo</b>.', [{ label: 'Pronto, desconectei', value: 1, pri: true }]);
+    await api('/api/capture/mark', { label: 'charge_off' });
+  }
+  await wizCountdown(5, TOT, '<b>Use o fone normalmente</b> (ouça algo, fale no microfone, mexa no volume)…', 45);
+  await api('/api/capture/stop', {});
+  // 3) resultado
+  const c = await api('/api/capture');
+  const cands = (c.candidates || []).filter(x => x.type !== 'charging' && x.score >= 5);
+  if (cands.length) {
+    const best = cands[0];
+    const ok = await wizShow(6, TOT, `Encontrei um valor que parece ser a bateria: <b>${best.current}</b>${best.type === 'bars' ? ' (em níveis)' : '%'}.<br><span class="mute">${esc(best.why)}</span><br>Salvar e usar?`,
+      [{ label: 'Salvar', value: true, pri: true }, { label: 'Não', value: false }]);
+    if (ok) {
+      const d = best.def; d.name = $('devName').value || selDev.product; d.kind = $('devKind').value;
+      await api('/api/learn', d);
+      wizShow(0, 0, '🎉 Salvo! A bateria vai aparecer na barra de tarefas. Se o valor estiver estranho, me mande o relatório (botão abaixo).');
+      $('wizResult').innerHTML = reportBtn(); $('wizStart').disabled = false; return;
+    }
+  }
+  const got = c.total || 0;
+  wizShow(0, 0, got
+    ? `Terminei. O receptor enviou ${got} tipo(s) de mensagem, mas não deu pra ter certeza de qual é a bateria.<br><b>Baixe o relatório e mande para quem está criando o suporte</b> — com ele dá pra descobrir.`
+    : `Terminei. O receptor <b>não enviou nenhuma informação</b> durante o teste. Isso indica que esse aparelho provavelmente não manda a bateria para o PC pelo receptor (no Bluetooth pode funcionar).<br>Mesmo assim, baixe o relatório e mande — ele confirma.`);
+  $('wizResult').innerHTML = reportBtn();
+  $('wizStart').disabled = false;
+}
+function reportBtn() {
+  return `<div class="row"><a href="/api/report?t=${T}" download><button class="pri">Baixar relatório</button></a><span class="mute">O arquivo se chama <code>bateria-sem-fio-relatorio.json</code> e vai para a pasta Downloads.</span></div>`;
+}
+
+async function rescan() { await api('/api/rescan', {}); $('scanInfo').textContent = 'atualizando…'; setTimeout(load, 5000); }
+load(); setInterval(() => { if (!document.hidden) load(); }, 15000);
+</script>
+</body>
+</html>

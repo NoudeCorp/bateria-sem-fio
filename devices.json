@@ -1,0 +1,219 @@
+[
+  {
+    "name": "SteelSeries Arctis 7 / Pro", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x1260", "0x12AD", "0x1252", "0x1280"],
+    "usagePage": "0xFF43", "usage": "0x0202", "interface": 5,
+    "commands": [{ "send": "06 18" }],
+    "parsers": [{ "battery": { "byte": 2 } }]
+  },
+  {
+    "name": "SteelSeries Arctis 1 / 7X / 7P", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x12B3", "0x12B6", "0x12D7", "0x12D5"],
+    "usagePage": "0xFF43", "usage": "0x0202", "interface": 3,
+    "commands": [{ "send": "06 12" }],
+    "parsers": [{ "offline": [{ "byte": 2, "values": [1] }], "battery": { "byte": 3 } }]
+  },
+  {
+    "name": "SteelSeries Arctis 9", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x12C2", "0x12C4"], "interface": 0,
+    "commands": [{ "send": "00 20" }],
+    "parsers": [{ "battery": { "byte": 3, "min": 100, "max": 154 }, "charging": { "byte": 4, "values": [1] } }]
+  },
+  {
+    "name": "SteelSeries Arctis Pro Wireless", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x1290"], "interface": 0, "approx": true,
+    "commands": [{ "send": "41 AA" }, { "send": "40 AA" }],
+    "parsers": [{ "offline": [{ "cmd": 0, "byte": 0, "values": [2] }], "battery": { "cmd": 1, "byte": 0, "min": 0, "max": 4 } }]
+  },
+  {
+    "name": "SteelSeries Arctis 7+", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x220E", "0x2212", "0x2216", "0x2236"],
+    "usagePage": "0xFFC0", "usage": "0x0001", "interface": 3, "approx": true,
+    "commands": [{ "send": "00 B0" }],
+    "parsers": [{ "offline": [{ "byte": 1, "values": [1] }], "charging": { "byte": 3, "values": [1] }, "battery": { "byte": 2, "min": 0, "max": 4 } }]
+  },
+  {
+    "name": "SteelSeries Arctis Nova 3P/3X Wireless", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x2269", "0x226D"],
+    "usagePage": "0xFFC0", "usage": "0x0001", "interface": 3,
+    "commands": [{ "send": "00 B0" }],
+    "parsers": [{ "offline": [{ "byte": 1, "values": [2] }], "charging": { "byte": 4, "values": [1] }, "battery": { "byte": 3, "validMax": 100 } }]
+  },
+  {
+    "name": "SteelSeries Arctis Nova 5/5X", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x2232", "0x2253"],
+    "usagePage": "0xFFC0", "usage": "0x0001", "interface": 3,
+    "commands": [{ "send": "00 B0" }],
+    "parsers": [{ "offline": [{ "byte": 1, "values": [2] }], "charging": { "byte": 4, "values": [1] }, "battery": { "byte": 3, "validMax": 100 } }]
+  },
+  {
+    "name": "SteelSeries Arctis Nova 7", "kind": "Headset", "origin": "HeadsetControl",
+    "note": "Firmware antigo: bateria em 5 níveis (0-4).",
+    "vid": "0x1038", "pids": ["0x2202", "0x2206", "0x220A", "0x223A", "0x227A", "0x22A4"],
+    "usagePage": "0xFFC0", "usage": "0x0001", "interface": 3, "approx": true,
+    "commands": [{ "send": "00 B0" }],
+    "parsers": [{ "offline": [{ "byte": 3, "values": [0] }], "charging": { "byte": 3, "values": [1, 2] }, "battery": { "byte": 2, "min": 0, "max": 4 } }]
+  },
+  {
+    "name": "SteelSeries Arctis Nova 7 (Gen 2)", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x22A1", "0x227E", "0x2258", "0x229E", "0x22AD", "0x22A9", "0x22A5", "0x22A7", "0x2298"],
+    "usagePage": "0xFFC0", "usage": "0x0001", "interface": 3,
+    "commands": [{ "send": "00 B0" }],
+    "parsers": [{ "offline": [{ "byte": 3, "values": [0] }], "charging": { "byte": 3, "values": [1, 2] }, "battery": { "byte": 2, "validMax": 100 } }]
+  },
+  {
+    "name": "SteelSeries Arctis Nova Pro Wireless", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1038", "pids": ["0x12E0", "0x12E5"], "interface": 4, "approx": true,
+    "commands": [{ "send": "06 B0" }],
+    "parsers": [{ "offline": [{ "byte": 15, "values": [1] }], "charging": { "byte": 15, "values": [2] }, "battery": { "byte": 6, "min": 0, "max": 8 } }]
+  },
+  {
+    "name": "Corsair Void / HS (sem fio)", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x1B1C",
+    "pids": ["0x1B27", "0x0A14", "0x0A16", "0x0A17", "0x0A1D", "0x0A1A", "0x1B2A", "0x1B23", "0x1B29", "0x0A55", "0x0A51", "0x0A52", "0x0A38", "0x0A4F", "0x0A2B", "0x0A75", "0x0A56"],
+    "usagePage": "0xFFC5", "usage": "0x0001", "interface": 3,
+    "commands": [{ "send": "C9 64" }],
+    "parsers": [{ "offline": [{ "byte": 4, "values": [0] }], "charging": { "byte": 4, "values": [4, 5] }, "battery": { "byte": 2, "mask": 127 } }]
+  },
+  {
+    "name": "HyperX Cloud II Wireless", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x03F0", "pids": ["0x0696", "0x018B"],
+    "usagePage": "0xFF90", "usage": "0x0303", "interface": 0,
+    "commands": [
+      { "send": "06 FF BB 02", "expect": ["06 FF BB 02"], "delayMs": 100 },
+      { "send": "06 FF BB 03", "expect": ["06 FF BB 03"] }
+    ],
+    "parsers": [{ "battery": { "cmd": 0, "byte": 7, "validMax": 100 }, "charging": { "cmd": 1, "byte": 4, "values": [1] } }]
+  },
+  {
+    "name": "HyperX Cloud Stinger 2 Wireless", "kind": "Headset", "origin": "BatteryWidget",
+    "vid": "0x03F0", "pids": ["0x0D93"],
+    "usagePage": "0xFF90", "usage": "0x0303", "interface": 0,
+    "commands": [
+      { "send": "06 FF BB 02", "expect": ["06 FF BB 02"], "delayMs": 100 },
+      { "send": "06 FF BB 03", "expect": ["06 FF BB 03"] }
+    ],
+    "parsers": [{ "battery": { "cmd": 0, "byte": 7, "validMax": 100 }, "charging": { "cmd": 1, "byte": 4, "values": [1] } }]
+  },
+  {
+    "name": "HyperX Cloud Alpha Wireless", "kind": "Headset", "origin": "HeadsetControl / BatteryWidget",
+    "vid": "0x03F0", "pids": ["0x098D", "0x0286", "0x1743", "0x1765"], "interface": 0,
+    "commands": [{ "send": "21 BB 03", "expect": ["21"], "timeoutMs": 1500 }, { "send": "21 BB 0C", "expect": ["21"], "timeoutMs": 1500 }, { "send": "21 BB 0B", "expect": ["21"], "timeoutMs": 1500 }],
+    "parsers": [{ "offline": [{ "cmd": 0, "byte": 3, "values": [1] }], "charging": { "cmd": 1, "byte": 3, "values": [1] }, "battery": { "cmd": 2, "byte": 3, "validMax": 100 }, "ignoreLevelWhileCharging": true }]
+  },
+  {
+    "name": "HyperX Cloud III Wireless", "kind": "Headset", "origin": "BatteryWidget",
+    "vid": "0x03F0", "pids": ["0x04A8", "0x0974"], "interface": 0,
+    "commands": [{ "send": "21 BB 03", "expect": ["21"], "timeoutMs": 1500 }, { "send": "21 BB 0C", "expect": ["21"], "timeoutMs": 1500 }, { "send": "21 BB 0B", "expect": ["21"], "timeoutMs": 1500 }],
+    "parsers": [{ "offline": [{ "cmd": 0, "byte": 3, "values": [1] }], "charging": { "cmd": 1, "byte": 3, "values": [1] }, "battery": { "cmd": 2, "byte": 3, "validMax": 100 }, "ignoreLevelWhileCharging": true }]
+  },
+  {
+    "name": "HyperX Cloud Flight", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x0951", "pids": ["0x16C4", "0x1723"], "interface": 0,
+    "commands": [{ "send": "21 FF 05" }],
+    "parsers": [{ "battery": { "byte": 3, "len": 2, "bigEndian": true, "voltage": true }, "chargingAboveMv": 4107 }]
+  },
+  {
+    "name": "FIFINE HT6", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x3142", "pids": ["0x00C3"], "usagePage": "0xFF90", "usage": "0x0001", "interface": 0,
+    "commands": [{ "send": "55 65 01 00", "expect": ["55 65", "55 0A", "55 ?? ?? 1A"] }],
+    "parsers": [{
+      "offline": [{ "byte": 1, "values": [10] }, { "byte": 3, "values": [26] }],
+      "charging": { "byte": 3, "values": [3] }, "battery": { "byte": 2, "validMax": 100 }
+    }]
+  },
+  {
+    "name": "MCHOSE X9", "kind": "Headset", "origin": "HeadsetControl",
+    "vid": "0x3837", "pids": ["0x6045"], "usagePage": "0xFF90", "usage": "0x0001", "interface": 0,
+    "commands": [{ "send": "55 65 01", "expect": ["55 65 ?? 02"] }],
+    "parsers": [{ "battery": { "byte": 2, "validMax": 100 } }]
+  },
+  {
+    "name": "SteelSeries Aerox / Prime Wireless (cabo)", "kind": "Mouse", "origin": "rivalcfg",
+    "vid": "0x1038", "pids": ["0x183A", "0x187A", "0x1854", "0x185E", "0x1862", "0x185A", "0x1876", "0x1842", "0x184A"], "interface": 3,
+    "commands": [{ "send": "00 92" }],
+    "parsers": [{ "battery": { "byte": 1, "mask": 127, "mul": 5, "add": -5 }, "charging": { "byte": 1, "mask": 128 } }]
+  },
+  {
+    "name": "SteelSeries Aerox / Prime Wireless", "kind": "Mouse", "origin": "rivalcfg",
+    "vid": "0x1038", "pids": ["0x1838", "0x1878", "0x1852", "0x185C", "0x1860", "0x1858", "0x1874", "0x1840", "0x1848"], "interface": 3,
+    "commands": [{ "send": "00 D2" }],
+    "parsers": [{ "battery": { "byte": 1, "mask": 127, "mul": 5, "add": -5 }, "charging": { "byte": 1, "mask": 128 } }]
+  },
+  {
+    "name": "SteelSeries Rival 3 Wireless", "kind": "Mouse", "origin": "rivalcfg",
+    "vid": "0x1038", "pids": ["0x1830", "0x1872"], "interface": 3,
+    "commands": [{ "send": "00 AA 01" }],
+    "parsers": [{ "battery": { "byte": 0, "validMax": 100 }, "charging": { "byte": 2 } }]
+  },
+  {
+    "name": "SteelSeries Rival 650 Wireless", "kind": "Mouse", "origin": "rivalcfg",
+    "vid": "0x1038", "pids": ["0x1726", "0x172B"], "interface": 0,
+    "commands": [{ "send": "00 AA 01" }],
+    "parsers": [{ "battery": { "byte": 0, "validMax": 100 }, "charging": { "byte": 2 } }]
+  },
+  {
+    "name": "Controle DualSense", "kind": "Gamepad", "origin": "Linux hid-playstation",
+    "vid": "0x054C", "pids": ["0x0CE6", "0x0DF2"], "usagePage": "0x0001", "usage": "0x0005",
+    "mode": "listen",
+    "parsers": [
+      { "expect": ["01"], "battery": { "byte": 53, "mask": 15, "mul": 10, "add": 5 }, "charging": { "byte": 53, "mask": 240, "shift": 4, "values": [1] } },
+      { "expect": ["31"], "battery": { "byte": 54, "mask": 15, "mul": 10, "add": 5 }, "charging": { "byte": 54, "mask": 240, "shift": 4, "values": [1] } }
+    ]
+  },
+  {
+    "name": "Controle DualShock 4", "kind": "Gamepad", "origin": "Linux hid-playstation",
+    "vid": "0x054C", "pids": ["0x05C4", "0x09CC", "0x0BA0"], "usagePage": "0x0001", "usage": "0x0005",
+    "mode": "listen",
+    "parsers": [
+      { "expect": ["01"], "battery": { "byte": 30, "mask": 15, "mul": 10, "add": 5 }, "charging": { "byte": 30, "mask": 16 } },
+      { "expect": ["11"], "battery": { "byte": 32, "mask": 15, "mul": 10, "add": 5 }, "charging": { "byte": 32, "mask": 16 } }
+    ]
+  },
+  {
+    "name": "Mouse Attack Shark", "kind": "Mouse", "origin": "attackshark-battery-windows / OpenMouse / ASX11-Battery",
+    "note": "Receptor Xenta (VID 1D57). O receptor envia a bateria sozinho a cada ~2 s (relatório 03 MM 40 ST NN). O byte MM identifica o modelo. Ao reconectar, o mouse manda um '100%' falso antes do valor real.",
+    "vid": "0x1D57", "mode": "listen",
+    "parsers": [
+      { "name": "Mouse Attack Shark R1", "expect": ["03 10 40"], "battery": { "byte": 4, "mul": 10, "validMax": 10 }, "charging": { "byte": 3, "values": [3] } },
+      { "name": "Mouse Attack Shark X6", "expect": ["03 85 40"], "battery": { "byte": 4, "mul": 10, "validMax": 10 }, "charging": { "byte": 3, "values": [3] } },
+      { "name": "Mouse Attack Shark X11", "expect": ["03 55 40"], "battery": { "byte": 4, "validMax": 100 }, "charging": { "byte": 3, "values": [3] } },
+      { "name": "Mouse Attack Shark X11 SE", "expect": ["03 07 40"], "battery": { "byte": 4, "validMax": 100 }, "charging": { "byte": 3, "values": [3] } },
+      { "expect": ["03 ?? 40"], "battery": { "byte": 4, "validMax": 100 }, "charging": { "byte": 3, "values": [3] } }
+    ]
+  },
+  {
+    "name": "Mouse Attack Shark R5 Ultra", "kind": "Mouse", "origin": "attackshark-battery-bridge",
+    "vid": "0x373E", "pids": ["0x0046", "0x0047"], "usagePage": "0xFFFF",
+    "commands": [{ "via": "feature", "send": "00 00 00 02 02 00 83", "reportId": 0, "expect": ["00 A1 00 02 02 00 83"] }],
+    "parsers": [{ "battery": { "byte": 8, "validMax": 100 }, "charging": { "byte": 7, "values": [1] } }]
+  },
+  {
+    "name": "HyperX Pulsefire Dart", "kind": "Mouse", "origin": "BatteryWidget / pulsedart",
+    "note": "Receptor 0951:16E1, cabo 0951:16E2. Nível 0 = mouse dormindo.",
+    "vid": "0x0951", "pids": ["0x16E1", "0x16E2"], "usagePages": ["0xFF00", "0xFF13"],
+    "commands": [{ "send": "00 51", "expect": ["51 ?? ?? 03"], "timeoutMs": 900 }],
+    "parsers": [{ "offline": [{ "byte": 4, "values": [0] }], "battery": { "byte": 4, "validMax": 100 }, "charging": { "byte": 5, "values": [1] } }]
+  },
+  {
+    "name": "Fuxi-H3", "kind": "Headset", "origin": "estimativa por tempo de uso",
+    "note": "O receptor Weltrend (040B:0897) não informa a bateria. A leitura real vem do Bluetooth; no receptor o app desconta pelo tempo ligado (o receptor some do PC quando o fone desliga). Duração de fábrica no 2.4 GHz: 23 h.",
+    "vid": "0x040B", "pids": ["0x0897"], "mode": "estimate",
+    "estimate": { "hoursFull": 23, "link": "Fuxi-H3" },
+    "parsers": []
+  },
+  {
+    "name": "Mouse Lamzu Atlantis", "kind": "Mouse", "origin": "OpenMouse (verificado no Atlantis Mini 4K)",
+    "note": "Família Atlantis (OG V2, Mini, Mini Pro, Mini 4K, Thorn, Maya, Paro) — protocolo CompX 'report 8', o mesmo dos receptores Pulsar 4K. Comando 0x04 = bateria: [porcentagem, carregando, mV alto, mV baixo]. F50F = cabo (verificado), F50D = receptor 1K, F510 = receptor 4K.",
+    "vid": "0x3554", "pids": ["0xF50F", "0xF50D", "0xF510"], "usagePage": "0xFF02", "usage": "0x0002",
+    "commands": [{ "send": "08 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 49", "expect": ["08 04 00"], "timeoutMs": 1000 }],
+    "parsers": [{ "battery": { "byte": 6, "validMax": 100 }, "charging": { "byte": 7, "values": [1] } }]
+  },
+  {
+    "name": "Mouse Havit Houyi-M4 Pro", "kind": "Mouse", "origin": "Software Havit Houyi-M4 Pro 1.3 (driver 'smurfs', receptor BYKC)",
+    "note": "Receptor 2.4 GHz 32C2:0027 (Houyi-M4 Pro / Pro X). Relatório 0x0E, comando 0x20 = informações do aparelho. Resposta: byte 8 = bateria (bits 0-6) + carregando (bit 7); byte 9 bit 7 = mouse ligado. Bytes 10/11 fazem o mesmo para um teclado pareado no mesmo receptor.",
+    "vid": "0x32C2", "pids": ["0x0027"], "usagePage": "0xFF0F", "usage": "0x0001",
+    "commands": [{ "send": "0E 20", "expect": ["0E 20"], "timeoutMs": 300 }],
+    "parsers": [{ "battery": { "byte": 8, "mask": 127, "validMax": 100 }, "charging": { "byte": 8, "mask": 128 }, "offline": [{ "byte": 9, "mask": 128, "values": [0] }] }]
+  }
+]

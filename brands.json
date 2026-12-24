@@ -1,0 +1,106 @@
+[
+  {
+    "name": "Wooting",
+    "vids": [
+      "0x31E3"
+    ],
+    "match": [
+      "wooting"
+    ],
+    "wired": true,
+    "models": [
+      "60HE / 60HE+ / 60HE v2",
+      "80HE / 80HE+",
+      "Two HE",
+      "UwU"
+    ],
+    "note": "Os teclados Wooting são só com fio (USB) e não têm bateria. A própria Wooting disse que não pretende lançar teclado sem fio, para não abrir mão de desempenho. Se a Wooting lançar um modelo sem fio, ele entra aqui."
+  },
+  {
+    "name": "Fallen",
+    "match": [
+      "fallen"
+    ],
+    "models": [
+      "Mouse Pantera Pro Wireless (2.4 GHz)",
+      "Mouse Morcego Wireless (2.4 GHz)",
+      "Mouse Falcão Wireless (2.4 GHz + Bluetooth)",
+      "Headset Morcego Pro (2.4 GHz + Bluetooth)"
+    ],
+    "note": "A Fallen não divulga o protocolo dos receptores. No Bluetooth (mouse Falcão, headset Morcego Pro), a bateria vem automaticamente pelo Windows. No receptor 2.4 GHz: rode \"Testar também protocolos conhecidos\" (vários receptores genéricos usam chips iguais) e, se não achar, \"Gravar e aprender\". Mande o relatório: com ele dá pra criar a receita oficial do modelo. Atenção: o receptor pode não ter \"Fallen\" no nome; use \"Identificar pelo receptor USB\"."
+  },
+  {
+    "name": "Attack Shark",
+    "vids": [
+      "0x1D57"
+    ],
+    "match": [
+      "attack shark",
+      "attackshark"
+    ],
+    "models": [
+      "X11 / X11 SE (receptor Xenta 1D57:FA60)",
+      "R1, X6 (receptor Xenta)",
+      "R5 Ultra (373E)"
+    ],
+    "note": "X11, X11 SE, R1, X6 e R5 Ultra já têm receita. Os da família Xenta (X11 etc.) só mandam a bateria com o mouse acordado: mexa o mouse se aparecer \"aguardando dados\". Outros modelos (X3, X8, V3...) usam chips diferentes: rode o diagnóstico e mande o relatório. No Bluetooth, a bateria vem pelo Windows."
+  },
+  {
+    "name": "HyperX",
+    "match": [
+      "hyperx"
+    ],
+    "models": [
+      "Cloud II Wireless",
+      "Cloud Stinger 2 Wireless",
+      "Cloud Alpha Wireless",
+      "Cloud III Wireless",
+      "Cloud Flight",
+      "Pulsefire Dart"
+    ],
+    "note": "Têm receita: Cloud II Wireless, Cloud Stinger 2 Wireless, Cloud Alpha Wireless, Cloud III Wireless, Cloud Flight e Pulsefire Dart. Os outros mouses Pulsefire sem fio (Haste, Haste 2) e o Cloud Alpha 2 ainda não têm protocolo confirmado: use o diagnóstico e mande o relatório. Feche o NGENUITY se a leitura falhar."
+  },
+  {
+    "name": "Receptor Weltrend (Havit Fuxi-H3 e similares)",
+    "match": [
+      "fuxi",
+      "xiisound"
+    ],
+    "models": [
+      "Havit Fuxi-H3 (040B:0897)",
+      "XiiSound",
+      "GH950",
+      "Ardor"
+    ],
+    "note": "Chip de áudio genérico Weltrend/XiiSound (USB 040B:0897), usado em vários fones 2.4 GHz baratos. Testado no Havit Fuxi-H3: o receptor NÃO envia a bateria. Solução no app: ESTIMATIVA — use o fone no Bluetooth de vez em quando (ou marque \"Carreguei\" no menu) para ter uma leitura real; no receptor, o app desconta pelo tempo ligado e aprende quanto a sua bateria dura. Aparece como ~% na barra.",
+    "ids": [
+      "040B:0897"
+    ]
+  },
+  {
+    "name": "Lamzu",
+    "vids": [
+      "0x3554"
+    ],
+    "match": [
+      "lamzu"
+    ],
+    "models": [
+      "Atlantis Mini 4K",
+      "Atlantis Mini / Mini Pro",
+      "Atlantis OG V2",
+      "Thorn, Maya, Paro (geração Atlantis)"
+    ],
+    "note": "A família Atlantis (receptor 1K/4K e cabo) tem receita: lê porcentagem e se está carregando direto do receptor. Outros Lamzu (Inca, Maya X, modelos 8K) usam outro protocolo e ainda não têm receita — rode o diagnóstico e mande o relatório."
+  },
+  {
+    "name": "Havit (mouses Houyi)",
+    "match": [
+      "houyi"
+    ],
+    "note": "Houyi-M4 Pro / Pro X: o app lê a bateria direto do receptor 2.4 GHz (32C2:0027), sem precisar do software da Havit. No Bluetooth, o Windows informa a bateria normalmente.",
+    "ids": [
+      "32C2:0027"
+    ]
+  }
+]
